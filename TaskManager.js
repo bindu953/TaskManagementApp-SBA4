@@ -4,20 +4,34 @@ const itemInputCategory = document.getElementById("item-inputcategory")
 const itemInputDeadline = document.getElementById("item-deadline")
 const itemInputStatus = document.getElementById("item-inputstatus")
 const addToListBtn = document.getElementById("addTask-btn")
-//const filterCategory = document.getElementById("filter-category");
-//const filterStatus = document.getElementById("filter-status");
+const filterCategory = document.getElementById("filter-category");
+const filterStatus = document.getElementById("filter-status");
 
 // Empty array to store task objects
 let tasksArray = []
 
-// Function to display all tasks
-function displayTasks() {
+function displayTasks(tasksToDisplay = tasksArray) {
 
-    // Clear the existing list
+    // Clear the existing task list
     taskList.innerHTML = "";
 
-    // Loop through each task in the array
-    tasksArray.forEach((task, index) => {
+    // Display a message if there are no tasks
+    if (tasksToDisplay.length === 0) {
+
+        const message = document.createElement("p");
+
+        message.textContent = "No tasks found.";
+
+        taskList.appendChild(message);
+
+        return;
+    }
+
+    // Loop through the array passed as a parameter
+    tasksToDisplay.forEach((task) => {
+
+        // Find the original index in tasksArray
+        const index = tasksArray.indexOf(task);
 
         // Create a new list item
         const li = document.createElement("li");
@@ -55,6 +69,8 @@ function displayTasks() {
 
             overdueOption.value = "Overdue";
             overdueOption.textContent = "Overdue";
+
+            // Users cannot manually select Overdue
             overdueOption.disabled = true;
 
             statusDropdown.appendChild(overdueOption);
@@ -71,17 +87,16 @@ function displayTasks() {
 
         });
 
-        // Add information and dropdown to list item
-        //li.appendChild(taskList);
-
+        // Add dropdown to the list item
         li.appendChild(statusDropdown);
 
-        // Add list item to the task list
+        // Add list item to task list
         taskList.appendChild(li);
 
     });
 
 }
+
 
 // Function to check overdue tasks
 function checkOverdueTasks() {
@@ -124,9 +139,10 @@ function updateTaskStatus(index, newStatus) {
 
     checkOverdueTasks();
 
-    displayTasks();
-
     console.log("Updated Tasks:", tasksArray);
+
+    // Apply filters again
+    filterTasks();
 
 }
 
@@ -167,8 +183,11 @@ addToListBtn.addEventListener("click", () => {
     console.log("Task added successfully:", objInputTask);
     console.log("Current Task List:", tasksArray);
 
-    //Display the tasks on the web page
-    displayTasks()
+    // Update category options
+    updateCategoryFilter();
+
+    // Apply current filters and display matching tasks
+    filterTasks();
 
     // Clear input fields
     itemInputTaskName.value = "";
@@ -182,18 +201,100 @@ addToListBtn.addEventListener("click", () => {
 
 })
 
-// Update displayed tasks when category filter changes
-// filterCategory.addEventListener("change", () => {
+// Function to filter tasks by category and status
+function filterTasks() {
 
-//     displayTasks();
+    // Get selected filter values
+    const selectedCategory = filterCategory.value;
+    const selectedStatus = filterStatus.value;
 
-// });
+    // Filter tasks based on selected values
+    const filteredTasks = tasksArray.filter((task) => {
 
-// // Update displayed tasks when status filter changes
-// filterStatus.addEventListener("change", () => {
+        const categoryMatches =
+            selectedCategory === "All" ||
+            task.Category === selectedCategory;
 
-//     displayTasks();
+        const statusMatches =
+            selectedStatus === "All" ||
+            task.Status === selectedStatus;
 
-// });
+        return categoryMatches && statusMatches;
+
+    });
+
+    // Pass filtered array to displayTasks()
+    displayTasks(filteredTasks);
+
+}
+
+// Function to update category dropdown
+function updateCategoryFilter() {
+
+    // Store selected category
+    const selectedCategory = filterCategory.value;
+
+    // Clear existing dropdown options
+    filterCategory.innerHTML = "";
+
+    // Add All Categories option
+    const allOption = document.createElement("option");
+
+    allOption.value = "All";
+    allOption.textContent = "All Categories";
+
+    filterCategory.appendChild(allOption);
+
+    // Store unique categories
+    let categories = [];
+
+    tasksArray.forEach((task) => {
+
+        if (!categories.includes(task.Category)) {
+
+            categories.push(task.Category);
+
+        }
+
+    });
+
+    // Add each category to dropdown
+    categories.forEach((category) => {
+
+        const option = document.createElement("option");
+
+        option.value = category;
+        option.textContent = category;
+
+        filterCategory.appendChild(option);
+
+    });
+
+    // Restore selection if it still exists
+    if (categories.includes(selectedCategory)) {
+
+        filterCategory.value = selectedCategory;
+
+    } else {
+
+        filterCategory.value = "All";
+
+    }
+
+}
+
+//Update displayed tasks when category filter changes
+filterCategory.addEventListener("change", () => {
+
+    filterTasks();
+
+});
+
+// Update displayed tasks when status filter changes
+filterStatus.addEventListener("change", () => {
+
+    filterTasks();
+
+});
 
 
