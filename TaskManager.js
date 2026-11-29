@@ -18,9 +18,11 @@ function displayTasks(tasksToDisplay = tasksArray) {
     // Display a message if there are no tasks
     if (tasksToDisplay.length === 0) {
 
-        const message = document.createElement("p");
+        const message = document.createElement("li");
 
         message.textContent = "No tasks found.";
+
+        message.classList.add("empty-message");
 
         taskList.appendChild(message);
 
@@ -141,6 +143,9 @@ function updateTaskStatus(index, newStatus) {
 
     console.log("Updated Tasks:", tasksArray);
 
+    // Save updated tasks
+    saveTasks();
+
     // Apply filters again
     filterTasks();
 
@@ -182,6 +187,9 @@ addToListBtn.addEventListener("click", () => {
     // Display the array in the console
     console.log("Task added successfully:", objInputTask);
     console.log("Current Task List:", tasksArray);
+
+    // Save updated tasks to local storage
+    saveTasks();
 
     // Update category options
     updateCategoryFilter();
@@ -296,5 +304,57 @@ filterStatus.addEventListener("change", () => {
     filterTasks();
 
 });
+
+// Function to save tasks in local storage
+function saveTasks() {
+
+    localStorage.setItem("tasks", JSON.stringify(tasksArray));
+
+}
+
+// Function to load tasks from local storage
+function loadTasks() {
+
+    // Retrieve saved tasks
+    const savedTasks = localStorage.getItem("tasks");
+
+    // Check if saved tasks exist
+    if (savedTasks !== null) {
+
+        try {
+
+            // Convert JSON string back into an array
+            const parsedTasks = JSON.parse(savedTasks);
+
+            if (Array.isArray(parsedTasks)) {
+
+                tasksArray = parsedTasks;
+
+            }
+
+        } catch (error) {
+
+            console.error("Error loading tasks:", error);
+
+        }
+
+    }
+
+}
+
+// Load saved tasks when page opens
+loadTasks();
+
+// Check overdue tasks
+checkOverdueTasks();
+
+// Save any overdue status changes
+saveTasks();
+
+// Update category dropdown
+updateCategoryFilter();
+
+// Display saved tasks
+filterTasks();
 
 

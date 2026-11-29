@@ -77,3 +77,10 @@ button:hover {
     margin: 10px;
     text-align: right;
 }
+
+.empty-message {
+    list-style-type: none;
+    text-align: center;
+    color: gray;
+    padding: 15px;
+}
