@@ -357,4 +357,17 @@ updateCategoryFilter();
 // Display saved tasks
 filterTasks();
 
+// Automatically check overdue tasks every minute
+setInterval(() => {
+
+    // Check if any tasks are overdue
+    checkOverdueTasks();
+
+    // Save the updated task statuses
+    saveTasks();
+
+    // Refresh the displayed task list
+    filterTasks();
+
+}, 60000);
 
